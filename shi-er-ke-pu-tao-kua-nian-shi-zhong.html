@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>十二颗葡萄 · 跨年时钟</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600;1,700&family=Noto+Serif+SC:wght@600;700;900&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --ink:#5c3d1c; --ink-soft:#93744c; --gold:#c19a4b; --gold-deep:#966f2c;
+    --card:rgba(255,253,248,.66); --line:rgba(193,154,75,.32);
+  }
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    background:
+      radial-gradient(120% 65% at 50% -8%, rgba(255,240,200,.98), rgba(255,240,200,0) 58%),
+      radial-gradient(70% 45% at 88% 18%, rgba(247,213,168,.62), rgba(247,213,168,0) 68%),
+      radial-gradient(65% 42% at 8% 38%, rgba(250,222,190,.58), rgba(250,222,190,0) 70%),
+      linear-gradient(180deg,#fffaf0 0%,#fdf1d7 34%,#f8e5c2 68%,#f3d9ab 100%);
+    min-height:100vh;overflow-x:clip;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  /* soft champagne bokeh floating over the page */
+  body::before{
+    content:"";position:fixed;inset:-12%;pointer-events:none;z-index:0;opacity:.8;filter:blur(7px);
+    background:
+      radial-gradient(circle at 12% 15%, rgba(255,255,255,.9) 0 10px, rgba(255,244,205,.45) 27px, rgba(255,244,205,0) 60px),
+      radial-gradient(circle at 85% 11%, rgba(255,255,255,.85) 0 13px, rgba(255,240,198,.4) 34px, rgba(255,240,198,0) 74px),
+      radial-gradient(circle at 93% 42%, rgba(255,250,230,.8) 0 9px, rgba(255,238,190,.35) 26px, rgba(255,238,190,0) 58px),
+      radial-gradient(circle at 6% 58%, rgba(255,250,230,.75) 0 12px, rgba(255,238,190,.32) 32px, rgba(255,238,190,0) 70px),
+      radial-gradient(circle at 18% 85%, rgba(255,255,255,.7) 0 10px, rgba(255,242,200,.3) 28px, rgba(255,242,200,0) 62px),
+      radial-gradient(circle at 79% 88%, rgba(255,250,230,.75) 0 14px, rgba(255,238,190,.3) 36px, rgba(255,238,190,0) 78px),
+      radial-gradient(circle at 64% 6%, rgba(255,255,255,.65) 0 7px, rgba(255,244,205,.3) 20px, rgba(255,244,205,0) 46px),
+      radial-gradient(circle at 33% 27%, rgba(255,255,255,.55) 0 6px, rgba(255,244,205,.25) 17px, rgba(255,244,205,0) 40px);
+  }
+  button,input{font:inherit}
+  button{min-height:44px;cursor:pointer}
+  .wrap{position:relative;z-index:1;max-width:700px;margin:0 auto;padding:20px 14px 76px}
+  .spanish{position:relative;z-index:1;text-align:center;margin-top:8px}
+  .spanish h1{
+    font-family:"Cormorant Garamond","Playfair Display",Georgia,serif;font-style:italic;font-weight:600;
+    font-size:clamp(27px,7vw,36px);line-height:1.05;margin:0;letter-spacing:.01em;color:#8a5a1d;
+  }
+  .spanish .sub-line{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:5px}
+  @supports ((-webkit-background-clip:text) or (background-clip:text)){
+    .spanish h1{
+      background:linear-gradient(100deg,#7c4f16 0%,#b98a36 36%,#8a5a1d 62%,#c79a42 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+  }
+  .spanish .rule{display:flex;align-items:center;justify-content:center;gap:14px;width:min(280px,64%);margin:7px auto 0}
+  .spanish .rule::before,.spanish .rule::after{content:"";flex:1;height:1px}
+  .spanish .rule::before{background:linear-gradient(90deg,rgba(193,154,75,0),rgba(193,154,75,.85))}
+  .spanish .rule::after{background:linear-gradient(90deg,rgba(193,154,75,.85),rgba(193,154,75,0))}
+  .spanish .rule span{width:7px;height:7px;flex:none;transform:rotate(45deg);background:linear-gradient(135deg,#e2bd72,#a87a2c);box-shadow:0 1px 4px rgba(150,111,44,.4)}
+  .spanish .suerte{
+    font-family:"Cormorant Garamond","Playfair Display",Georgia,serif;font-style:italic;font-weight:600;
+    font-size:clamp(14px,3.8vw,18px);letter-spacing:.3em;
+    color:var(--gold-deep);margin:0;text-transform:uppercase;
+  }
+  .spanish .cn{font-size:11.5px;letter-spacing:.3em;color:var(--ink-soft);margin:0}
+  .spanish .origin{font-size:12.5px;line-height:1.75;color:#a07c4c;margin:11px auto 0;max-width:30em;text-wrap:balance}
+
+  /* ---------- clock ---------- */
+  .clock-zone{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:0}
+  .clock-zone::before{
+    content:"";position:absolute;top:-84px;left:50%;transform:translateX(-50%);
+    width:min(100vw,780px);aspect-ratio:1/1;border-radius:50%;pointer-events:none;z-index:0;
+    background:radial-gradient(circle,rgba(255,246,214,.95) 0%,rgba(255,231,178,.52) 40%,rgba(255,231,178,0) 68%);
+    filter:blur(12px);
+  }
+  .clock{
+    position:relative;z-index:1;width:min(94vw,54svh,540px);aspect-ratio:1/1;border-radius:50%;
+    container-type:inline-size;
+    background:radial-gradient(circle at 50% 42%,rgba(255,255,252,.9),rgba(255,248,231,.55) 52%,rgba(250,233,199,.2) 78%,rgba(250,233,199,0) 100%);
+    box-shadow:0 34px 80px rgba(166,116,45,.20),0 8px 24px rgba(166,116,45,.10),inset 0 0 0 1px rgba(255,255,255,.75),inset 0 0 110px rgba(238,205,140,.30);
+  }
+  .clock::before,.clock::after{content:"";position:absolute;border-radius:50%;pointer-events:none;z-index:0}
+  .clock::before{inset:2.6%;border:1px solid rgba(178,138,62,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+  .clock::after{inset:5.4%;border:1px solid rgba(178,138,62,.38)}
+  .ticks{
+    position:absolute;inset:7.2%;border-radius:50%;pointer-events:none;z-index:0;opacity:.5;
+    background:repeating-conic-gradient(from -.45deg,rgba(170,128,55,.55) 0deg .9deg,rgba(170,128,55,0) .9deg 6deg);
+    -webkit-mask:radial-gradient(closest-side,transparent 0 94%,#000 95% 100%);
+    mask:radial-gradient(closest-side,transparent 0 94%,#000 95% 100%);
+  }
+  .vine{
+    position:absolute;top:-24px;left:50%;width:104px;z-index:4;pointer-events:none;
+    transform:translateX(-50%) rotate(-2deg);
+    filter:drop-shadow(0 4px 6px rgba(90,80,40,.18));
+  }
+  /* slender gold hands, Beijing time */
+  .hand{
+    position:absolute;left:50%;top:50%;z-index:1;pointer-events:none;
+    transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(0deg);
+    filter:drop-shadow(0 2px 3px rgba(120,82,20,.35));
+  }
+  .hand{opacity:.6}
+  .hand.hour{width:8px;height:19%;background:linear-gradient(90deg,#8a5f22,#e8c87e 45%,#a87c33);clip-path:polygon(50% 0,100% 100%,0 100%)}
+  .hand.minute{width:5.5px;height:27%;background:linear-gradient(90deg,#966f2c,#f0d48e 45%,#b98a36);clip-path:polygon(50% 0,100% 100%,0 100%)}
+  .hand.second{width:2px;height:30%;background:linear-gradient(180deg,#e2bd72,#b98a36);opacity:.75}
+  .hand.second::before{content:"";position:absolute;left:50%;top:100%;width:2px;height:17px;transform:translateX(-50%);background:#b98a36}
+  .hand.second::after{
+    content:"";position:absolute;left:50%;top:calc(100% + 15px);width:9px;height:9px;border-radius:50%;
+    transform:translateX(-50%);
+    background:radial-gradient(circle at 35% 30%,#f6e2ac,#c79a42 60%,#966f2c);
+  }
+  /* a real grape: deep purple to purple-red, specular highlight,
+     water droplets, warm bounce light along the bottom rim */
+  .grape{
+    position:absolute;width:15.6%;aspect-ratio:1/1;border-radius:50%;
+    transform:translate(-50%,-50%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Playfair Display","Noto Serif SC",serif;font-weight:600;
+    font-size:6.8cqw;color:#f3d492;
+    text-shadow:0 1px 2px rgba(30,8,50,.85),0 0 10px rgba(243,212,146,.35);
+    background:
+      radial-gradient(ellipse 20% 13% at 34% 23%,rgba(255,255,255,.98),rgba(255,255,255,.5) 38%,rgba(255,255,255,0) 72%),
+      radial-gradient(ellipse 58% 30% at 50% 94%,rgba(255,205,170,.55),rgba(190,120,200,.16) 48%,rgba(190,120,200,0) 74%),
+      radial-gradient(circle at 79% 73%,rgba(150,45,105,.72),rgba(150,45,105,0) 56%),
+      radial-gradient(circle at 36% 30%,#b98ad6 0%,#7e3fa8 28%,#56247e 55%,#381254 82%,#27093f 100%);
+    box-shadow:
+      inset -10px -12px 18px rgba(20,5,40,.5),
+      inset 6px 8px 14px rgba(255,255,255,.26),
+      inset 0 -10px 14px rgba(255,190,150,.26),
+      0 12px 20px rgba(74,35,110,.30),0 3px 7px rgba(74,35,110,.24);
+    transition:transform .45s cubic-bezier(.2,1.6,.4,1),box-shadow .45s,filter .45s,opacity .45s;
+    z-index:3;
+  }
+  .grape::before{ /* water droplets catching the light */
+    content:"";position:absolute;inset:0;border-radius:50%;z-index:1;pointer-events:none;
+    background:
+      radial-gradient(circle at 63% 29%,rgba(255,255,255,.55) 0 1.7%,rgba(255,255,255,0) 4%),
+      radial-gradient(circle at 27% 56%,rgba(255,255,255,.4) 0 1.4%,rgba(255,255,255,0) 3.4%),
+      radial-gradient(circle at 73% 61%,rgba(255,255,255,.36) 0 1.2%,rgba(255,255,255,0) 3.2%),
+      radial-gradient(circle at 46% 76%,rgba(255,235,220,.3) 0 1.1%,rgba(255,235,220,0) 3%),
+      radial-gradient(ellipse 34% 20% at 32% 20%,rgba(255,255,255,.34),rgba(255,255,255,0) 70%);
+  }
+  .grape::after{ /* soft rim light */
+    content:"";position:absolute;inset:0;border-radius:50%;z-index:1;pointer-events:none;
+    box-shadow:inset 0 -13px 17px rgba(255,190,150,.30),inset -11px -9px 19px rgba(24,6,48,.42),inset 9px 11px 17px rgba(255,255,255,.16);
+  }
+  .grape-num{position:relative;z-index:2;transition:color .3s,text-shadow .3s,transform .3s}
+  .grape-check{
+    position:absolute;top:-5%;right:-5%;z-index:3;width:36%;aspect-ratio:1/1;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"PingFang SC",system-ui,sans-serif;font-size:3.4cqw;font-weight:700;color:#fff8ec;
+    background:linear-gradient(160deg,#e2bd72,#a87a2c);
+    box-shadow:0 2px 6px rgba(120,82,20,.45),inset 0 1px 0 rgba(255,255,255,.55);
+    opacity:0;transform:scale(.4) rotate(-24deg);pointer-events:none;
+    transition:opacity .3s ease .16s,transform .38s cubic-bezier(.2,1.7,.4,1) .16s;
+  }
+  .grape.lit{
+    filter:saturate(1.28) brightness(1.12);
+    box-shadow:0 0 0 3px rgba(255,225,160,.95),0 0 30px 10px rgba(244,196,96,.82),inset -10px -12px 18px rgba(20,5,40,.4),inset 6px 8px 14px rgba(255,255,255,.4);
+    transform:translate(-50%,-50%) scale(1.15);
+    color:#ffe9b8;
+    animation:grapeHop .62s ease-out;
+  }
+  .grape.lit .grape-num{
+    color:#fff6d8;transform:scale(1.14);
+    text-shadow:0 1px 2px rgba(30,8,50,.85),0 0 14px rgba(255,233,184,.95);
+  }
+  @keyframes grapeHop{
+    0%{transform:translate(-50%,-50%) scale(1)}
+    38%{transform:translate(-50%,calc(-50% - 7px)) scale(1.24)}
+    68%{transform:translate(-50%,calc(-50% + 2px)) scale(1.1)}
+    100%{transform:translate(-50%,-50%) scale(1.15)}
+  }
+  /* eaten: shrink a touch, pale translucent purple, sink slightly, gold tick */
+  .grape.done{
+    filter:saturate(.42) brightness(1.3);opacity:.72;
+    box-shadow:0 0 0 2px rgba(230,196,110,.65),0 6px 14px rgba(74,35,110,.16),inset -8px -10px 16px rgba(90,60,130,.28),inset 6px 8px 14px rgba(255,255,255,.45);
+    transform:translate(-50%,calc(-50% + 5px)) scale(.88);
+    animation:grapeEaten .55s ease-out;
+  }
+  .grape.done .grape-num{color:#7c5518;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+  .grape.done .grape-check{opacity:1;transform:scale(1) rotate(0deg)}
+  @keyframes grapeEaten{
+    0%{transform:translate(-50%,-50%) scale(1.15)}
+    36%{transform:translate(-50%,calc(-50% + 3px)) scale(.76)}
+    100%{transform:translate(-50%,calc(-50% + 5px)) scale(.88)}
+  }
+  /* thin gold beam from the centre out to the grape being eaten;
+     it sits under the centre medallion, so it emerges from behind the
+     wish text and never crosses the words */
+  .beam{
+    position:absolute;left:50%;bottom:50%;z-index:5;width:4px;height:37.5%;
+    pointer-events:none;border-radius:999px;
+    background:linear-gradient(180deg,rgba(255,242,196,1) 0%,rgba(232,196,110,.95) 26%,rgba(210,168,82,.75) 62%,rgba(210,168,82,0) 100%);
+    clip-path:polygon(50% 0,100% 14%,100% 100%,0 100%,0 14%);
+    filter:drop-shadow(0 0 6px rgba(244,196,96,.9));
+    opacity:0;transform:translateX(-50%) rotate(0deg);transform-origin:50% 100%;
+    transition:transform .5s cubic-bezier(.3,1.25,.4,1),opacity .3s ease;
+  }
+  .beam.show{opacity:1}
+  .beam.flash{animation:beamFlash .55s ease-out}
+  @keyframes beamFlash{
+    0%{filter:drop-shadow(0 0 14px rgba(255,225,160,1)) brightness(1.5)}
+    100%{filter:drop-shadow(0 0 6px rgba(244,196,96,.9)) brightness(1)}
+  }
+  /* centre text sits on its own frosted medallion, above hands and grapes,
+     so nothing ever crosses or covers the words */
+  .center{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:0 19%;z-index:6;text-shadow:0 1px 0 rgba(255,255,255,.65);
+  }
+  .center::before{
+    content:"";position:absolute;left:50%;top:50%;width:63%;aspect-ratio:1/1;border-radius:50%;
+    transform:translate(-50%,-50%);z-index:-1;pointer-events:none;
+    background:radial-gradient(circle at 50% 42%,rgba(255,253,246,.94),rgba(255,248,231,.86) 62%,rgba(253,241,214,.55) 82%,rgba(253,241,214,0) 100%);
+    box-shadow:inset 0 0 0 1px rgba(193,154,75,.35),0 10px 30px rgba(166,116,45,.12);
+    backdrop-filter:blur(2px);
+  }
+  .center .moon{color:#c79a42;font-size:4.6cqw;line-height:1;margin-bottom:1cqw}
+  .center .label{font-size:3.1cqw;letter-spacing:.5em;text-indent:.5em;color:#a67f42;margin-bottom:1.4cqw}
+  .beijing{
+    font-family:"Playfair Display","Noto Serif SC",serif;font-weight:600;
+    font-size:11.6cqw;line-height:1.05;color:#65420f;letter-spacing:.02em;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .countdown{margin-top:2.4cqw;font-size:3.55cqw;color:var(--ink-soft);line-height:1.4;white-space:nowrap}
+  .countdown b{font-size:4.1cqw;color:var(--gold-deep);font-variant-numeric:tabular-nums;font-weight:700}
+  .spain{margin-top:1cqw;font-size:3.35cqw;color:#b08c58;font-variant-numeric:tabular-nums;white-space:nowrap}
+  @media(max-width:560px){
+    .vine{width:92px;top:-21px}
+  }
+  .wish-now{
+    margin-top:16px;max-width:560px;text-align:center;
+    font-family:"Noto Serif SC","Songti SC",serif;font-size:clamp(19px,5.4vw,26px);font-weight:700;line-height:1.5;color:#6b4718;
+  }
+  .wish-now .step{display:block;font-family:inherit;font-size:13px;font-weight:600;color:#a07c4c;letter-spacing:.2em;margin-bottom:4px}
+  .status{text-align:center;color:var(--ink-soft);font-size:12.5px;line-height:1.5;margin:8px 0 0}
+  .status:empty,.wish-now:empty{display:none}
+  .rehearsal-controls{display:none;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .rehearsal-controls.show{display:flex}
+  .rehearsal-controls .btn{min-width:132px}
+
+  /* ---------- sections ---------- */
+  section{margin-top:60px}
+  h2{
+    font-family:"Noto Serif SC","Songti SC",serif;font-size:21px;font-weight:700;color:#65420f;
+    margin:0 0 9px;letter-spacing:.06em;display:flex;align-items:center;gap:18px;
+  }
+  h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(193,154,75,.55),rgba(193,154,75,0))}
+  .sub{color:var(--ink-soft);font-size:14.5px;line-height:1.8;margin:0 0 20px}
+  .panel{
+    background:linear-gradient(160deg,rgba(255,255,252,.8),rgba(255,248,232,.58));
+    border:1px solid var(--line);border-radius:28px;padding:27px;
+    backdrop-filter:blur(10px);box-shadow:0 22px 50px rgba(160,110,40,.10),inset 0 1px 0 rgba(255,255,255,.85);
+  }
+  @media(max-width:560px){.panel{padding:20px 18px}}
+
+  .rhythm{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.rhythm{grid-template-columns:1fr}}
+  .rhythm label{
+    display:block;border:1px solid var(--line);border-radius:20px;padding:19px;cursor:pointer;
+    background:rgba(255,255,255,.48);transition:border-color .2s,background .2s,box-shadow .2s;
+  }
+  .rhythm label:has(input:checked){
+    border-color:var(--gold);background:linear-gradient(160deg,rgba(255,252,244,.98),rgba(255,244,220,.92));
+    box-shadow:0 12px 28px rgba(180,130,50,.16),inset 0 0 0 1px rgba(193,154,75,.3);
+  }
+  .rhythm label:has(input:focus-visible){outline:2px solid var(--gold-deep);outline-offset:2px}
+  .rhythm input{width:18px;height:18px;accent-color:#b98a36;vertical-align:-3px;margin:0 8px 0 0;cursor:pointer}
+  .rhythm .rt{font-weight:700;font-size:16px;color:#6b4718;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;vertical-align:middle}
+  .tag{font-size:11px;font-weight:700;color:#fff;background:linear-gradient(135deg,#d3a856,#b98a36);border-radius:999px;padding:2px 9px;letter-spacing:.05em}
+  .rhythm p{margin:8px 0 0;font-size:13.5px;line-height:1.75;color:var(--ink-soft)}
+
+  .howto{
+    margin:18px 0 0;padding:14px 18px;border-radius:16px;text-align:center;
+    background:rgba(255,248,232,.85);border:1px solid rgba(195,154,74,.3);
+    font-size:14.5px;line-height:1.85;color:var(--ink);
+  }
+  .howto b{color:var(--gold-deep)}
+  .actions{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;margin-top:12px;width:100%}
+  .actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .actions .btn svg{flex:none}
+  .actions .btn{padding:13px 10px;font-size:15.5px;white-space:nowrap}
+  @media(max-width:380px){.actions .btn{font-size:14px;padding:14px 6px}}
+  .btn{
+    border-radius:999px;border:1.5px solid var(--gold);padding:15px 22px;font-size:16px;font-weight:700;
+    letter-spacing:.02em;background:rgba(255,255,255,.6);color:#7a5518;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 14px rgba(170,122,44,.10);
+    transition:transform .15s,box-shadow .15s,opacity .15s;
+  }
+  .btn:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 20px rgba(170,122,44,.18)}
+  .btn:active{transform:scale(.98)}
+  .btn:focus-visible{outline:2px solid var(--gold-deep);outline-offset:2px}
+  .btn.primary{
+    border:none;color:#fff8ec;
+    background:linear-gradient(160deg,#e2bd72,#c79a42 52%,#a87a2c);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 6px rgba(120,82,20,.35),0 14px 30px rgba(170,122,44,.38);
+  }
+  .btn.primary:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 6px rgba(120,82,20,.35),0 16px 34px rgba(170,122,44,.45)}
+  .btn[disabled]{opacity:.55;cursor:default}
+  .btn.small{font-size:14px;padding:10px 16px;min-height:40px}
+  .tips{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+  .tips li{font-size:13.5px;line-height:1.7;color:var(--ink-soft);padding-left:20px;position:relative}
+  .tips li::before{content:"·";position:absolute;left:6px;color:var(--gold-deep);font-weight:900}
+  .tips b{color:#7a5518}
+
+  .wish-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:560px){.wish-grid{grid-template-columns:1fr}}
+  .wish-field{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:16px;padding:7px 14px 7px 9px;transition:border-color .2s,box-shadow .2s,background .2s}
+  .wish-field:focus-within{border-color:var(--gold);background:rgba(255,250,238,.95);box-shadow:0 6px 18px rgba(180,130,50,.16)}
+  .wish-field .dot{
+    flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:"Playfair Display","Noto Serif SC",serif;font-weight:600;font-size:15px;color:#f3d492;text-shadow:0 1px 2px rgba(30,8,50,.8);
+    background:
+      radial-gradient(ellipse 22% 14% at 34% 23%,rgba(255,255,255,.98),rgba(255,255,255,0) 72%),
+      radial-gradient(ellipse 58% 30% at 50% 94%,rgba(255,205,170,.5),rgba(255,205,170,0) 74%),
+      radial-gradient(circle at 79% 73%,rgba(150,45,105,.7),rgba(150,45,105,0) 56%),
+      radial-gradient(circle at 36% 30%,#b98ad6,#7e3fa8 32%,#45206e 72%,#27093f);
+    box-shadow:inset -3px -4px 8px rgba(20,5,40,.5),inset 2px 3px 6px rgba(255,255,255,.28),0 4px 9px rgba(74,35,110,.28);
+  }
+  .wish-field input{
+    flex:1;min-width:0;border:none;background:transparent;outline:none;font-size:15px;color:var(--ink);min-height:40px;
+  }
+  .wish-field input::placeholder{color:#c2a273}
+  .wish-tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+  .saved-note{font-size:12.5px;color:#a07c4c;margin-left:auto}
+
+  .card-zone{text-align:center}
+  #cardPreview{max-width:min(100%,380px);border-radius:16px;box-shadow:0 18px 44px rgba(160,110,40,.28);display:none;margin:16px auto 0}
+  footer{margin-top:44px;text-align:center;color:#b08c58;font-size:13px;line-height:1.8}
+  .fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
+
+  /* ---------- first-screen control card ---------- */
+  .control-card{
+    width:min(94vw,560px);margin-top:10px;padding:10px;border-radius:26px;
+    background:linear-gradient(160deg,rgba(255,255,252,.82),rgba(255,248,232,.62));
+    border:1px solid var(--line);backdrop-filter:blur(10px);
+    box-shadow:0 22px 50px rgba(160,110,40,.12),inset 0 1px 0 rgba(255,255,255,.85);
+  }
+  .segmented{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;border-radius:19px;background:rgba(222,196,150,.42)}
+  .seg{
+    border:none;border-radius:15px;background:transparent;padding:7px 6px;color:var(--ink);
+    transition:background .2s,box-shadow .2s;
+  }
+  .seg strong{display:block;font-size:16.5px;font-weight:700;color:#6b4718}
+  .seg span{display:block;margin-top:2px;font-size:12px;color:var(--ink-soft)}
+  .seg[aria-pressed="true"]{
+    background:linear-gradient(160deg,#f8d7c8,#f2c6b2);
+    box-shadow:0 6px 16px rgba(190,120,80,.20),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .seg:focus-visible,.version:focus-visible{outline:2px solid var(--gold-deep);outline-offset:2px}
+  .both-note{text-align:center;font-size:13px;color:var(--ink-soft);margin:7px 0 3px}
+  .versions{display:grid;gap:3px}
+  .version{
+    text-align:left;border:1px solid transparent;border-radius:15px;background:transparent;
+    padding:6px 12px;font-size:13px;line-height:1.5;color:var(--ink-soft);min-height:0;
+    transition:background .2s,border-color .2s;
+  }
+  .version b{color:#6b4718}
+  .version[aria-pressed="true"]{
+    background:rgba(255,255,255,.78);border-color:rgba(193,154,75,.28);
+    box-shadow:0 5px 14px rgba(180,130,50,.10);
+  }
+
+  /* ---------- full-screen ritual ---------- */
+  .ritual,.celebration{
+    position:fixed;inset:0;display:none;flex-direction:column;align-items:center;text-align:center;
+    padding:calc(22px + env(safe-area-inset-top,0px)) 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    overflow-y:auto;
+    background:
+      radial-gradient(120% 60% at 50% -8%,rgba(255,240,200,.98),rgba(255,240,200,0) 58%),
+      linear-gradient(180deg,#fffaf0 0%,#fdf1d7 40%,#f6e0b8 100%);
+  }
+  .ritual{z-index:60}
+  .celebration{z-index:70;justify-content:center}
+  .ritual.show,.celebration.show{display:flex}
+  .ritual-mode{font-size:12px;letter-spacing:.34em;text-indent:.34em;color:#a67f42;margin:0}
+  /* the whole grape clock stays on screen through the countdown,
+     with the wish written large in its centre */
+  .ritual-clock{width:min(94vw,56svh,540px);margin-top:14px;flex:none}
+  /* countdown hands: long gold tips reach past the centre medallion
+     toward the grapes, so the time reads at a glance; the opaque
+     medallion above them keeps the wish text completely clear */
+  /* only the outer tip of each hand shows, above the grapes;
+     the inner part is masked away so the wish text stays clear */
+  .ritual-clock .hand{opacity:1;z-index:4;filter:drop-shadow(0 2px 3px rgba(101,66,15,.55))}
+  .ritual-clock .hand.hour{width:11px;height:40%;background:linear-gradient(90deg,#6e4a14,#d9ae5c 45%,#8a5f22);clip-path:polygon(50% 0,88% 10%,88% 100%,12% 100%,12% 10%);-webkit-mask-image:linear-gradient(180deg,#000 0 16%,transparent 20%);mask-image:linear-gradient(180deg,#000 0 16%,transparent 20%)}
+  .ritual-clock .hand.minute{width:7px;height:45%;background:linear-gradient(90deg,#7c5518,#e8c87e 45%,#966f2c);clip-path:polygon(50% 0,88% 8%,88% 100%,12% 100%,12% 8%);-webkit-mask-image:linear-gradient(180deg,#000 0 25%,transparent 29%);mask-image:linear-gradient(180deg,#000 0 25%,transparent 29%)}
+  .ritual-clock .hand.second{width:3px;height:47%;background:linear-gradient(180deg,#c79a42,#7c5518);-webkit-mask-image:linear-gradient(180deg,#000 0 28%,transparent 32%);mask-image:linear-gradient(180deg,#000 0 28%,transparent 32%)}
+  .ritual-center{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:0 17%;z-index:6;text-shadow:0 1px 0 rgba(255,255,255,.65);
+  }
+  .ritual-center::before{
+    content:"";position:absolute;left:50%;top:50%;width:67%;aspect-ratio:1/1;border-radius:50%;
+    transform:translate(-50%,-50%);z-index:-1;pointer-events:none;
+    background:radial-gradient(circle at 50% 42%,rgba(255,253,246,.95),rgba(255,248,231,.88) 62%,rgba(253,241,214,.55) 82%,rgba(253,241,214,0) 100%);
+    box-shadow:inset 0 0 0 1px rgba(193,154,75,.35),0 10px 30px rgba(166,116,45,.12);
+    backdrop-filter:blur(2px);
+  }
+  .ritual-center .step{font-size:3.4cqw;font-weight:600;color:#a07c4c;letter-spacing:.24em;text-indent:.24em;margin-bottom:2cqw}
+  .ritual-center .text{
+    font-family:"Noto Serif SC","Songti SC",serif;font-size:7.6cqw;
+    font-weight:700;line-height:1.4;color:#6b4718;text-wrap:balance;
+  }
+  .ritual-center .text.wish-in{animation:wishIn .68s ease-out}
+  @keyframes wishIn{
+    0%{opacity:0;transform:scale(.92) translateY(7px)}
+    55%{opacity:1;transform:scale(1.03) translateY(0)}
+    100%{opacity:1;transform:scale(1) translateY(0)}
+  }
+  /* a bright shower of gold dust bursting out around the wish;
+     it sits behind the words, so the wish itself stays completely clear */
+  .dust-box{position:absolute;inset:0;pointer-events:none;z-index:1}
+  .ritual-center .step,.ritual-center .text,.ritual-center .beijing-small{position:relative;z-index:3}
+  .dust{
+    position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;opacity:0;
+    background:radial-gradient(circle,#fffdf2 0%,#ffe89a 32%,#f2b63c 62%,rgba(217,154,43,0) 100%);
+    box-shadow:0 0 12px 3px rgba(232,172,52,.95),0 0 28px 7px rgba(244,196,96,.55);
+    animation:dustFloat 1.45s ease-out forwards;
+  }
+  .dust.sparkle{ /* some grains are little four-point stars */
+    border-radius:2px;
+    background:linear-gradient(135deg,#fffbe8,#ffd970 45%,#d99a2b);
+    box-shadow:0 0 14px 3px rgba(232,172,52,1),0 0 32px 8px rgba(244,196,96,.6);
+  }
+  @keyframes dustFloat{
+    0%{opacity:0;transform:translate(calc(-50% + var(--sx,0cqw)),calc(-50% + var(--sy,0cqw))) scale(.4) rotate(0deg)}
+    14%{opacity:1}
+    34%{opacity:.55}
+    52%{opacity:1;transform:translate(calc(-50% + var(--mx,0cqw)),calc(-50% + var(--my,0cqw))) scale(1.15) rotate(90deg)}
+    74%{opacity:.75}
+    100%{opacity:0;transform:translate(calc(-50% + var(--dx,0cqw)),calc(-50% + var(--dy,0cqw))) scale(.3) rotate(180deg)}
+  }
+  .ritual-center .beijing-small{
+    margin-top:2.6cqw;font-size:3.6cqw;color:#a67f42;letter-spacing:.14em;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .count-row{display:flex;align-items:baseline;justify-content:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+  .big-num{
+    font-family:"Playfair Display","Noto Serif SC",serif;font-weight:600;
+    font-size:clamp(52px,15vw,76px);line-height:1;color:#966f2c;
+    font-variant-numeric:tabular-nums;text-shadow:0 3px 0 rgba(255,255,255,.6);
+  }
+  .big-num.wait{font-size:clamp(34px,10vw,52px)}
+  .big-label{font-size:14px;color:var(--ink-soft);margin:0;text-align:left;max-width:15em;line-height:1.5}
+  .progress-dots{display:flex;flex-wrap:nowrap;justify-content:center;gap:5px;margin-top:16px}
+  .pdot{
+    position:relative;width:25px;height:25px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Playfair Display","Noto Serif SC",serif;font-weight:600;font-size:11.5px;color:#f3d492;
+    text-shadow:0 1px 2px rgba(30,8,50,.8);
+    background:
+      radial-gradient(ellipse 22% 14% at 34% 23%,rgba(255,255,255,.98),rgba(255,255,255,0) 72%),
+      radial-gradient(ellipse 58% 30% at 50% 94%,rgba(255,205,170,.5),rgba(255,205,170,0) 74%),
+      radial-gradient(circle at 79% 73%,rgba(150,45,105,.7),rgba(150,45,105,0) 56%),
+      radial-gradient(circle at 36% 30%,#b98ad6,#7e3fa8 32%,#45206e 72%,#27093f);
+    box-shadow:inset -3px -4px 8px rgba(20,5,40,.5),inset 2px 3px 6px rgba(255,255,255,.28),0 4px 9px rgba(74,35,110,.28);
+    transition:transform .35s cubic-bezier(.2,1.6,.4,1),filter .35s,box-shadow .35s;
+  }
+  .pdot.current{
+    transform:scale(1.28);filter:saturate(1.3) brightness(1.14);
+    box-shadow:0 0 0 3px rgba(255,225,160,.95),0 0 22px 7px rgba(244,196,96,.8),inset -3px -4px 8px rgba(20,5,40,.45);
+    animation:pdotHop .55s ease-out;
+  }
+  @keyframes pdotHop{
+    0%{transform:scale(1) translateY(0)}
+    40%{transform:scale(1.38) translateY(-4px)}
+    100%{transform:scale(1.28) translateY(0)}
+  }
+  /* eaten progress dot lights up pale with a gold ring and tick */
+  .pdot.done{
+    filter:saturate(.45) brightness(1.28);opacity:.82;color:#7c5518;text-shadow:0 1px 0 rgba(255,255,255,.7);
+    box-shadow:0 0 0 2px rgba(230,196,110,.8),0 0 12px 2px rgba(244,196,96,.55),inset -3px -4px 8px rgba(90,60,130,.3);
+    animation:pdotEaten .5s ease-out;
+  }
+  @keyframes pdotEaten{
+    0%{transform:scale(1.28)}
+    40%{transform:scale(.82)}
+    100%{transform:scale(1)}
+  }
+  .pdot.done::after{
+    content:"✓";position:absolute;right:-4px;top:-6px;width:16px;height:16px;border-radius:50%;
+    background:linear-gradient(160deg,#e2bd72,#a87a2c);color:#fff8ec;
+    font-size:10px;font-weight:700;line-height:16px;text-shadow:none;
+    box-shadow:0 2px 5px rgba(120,82,20,.4);
+  }
+  .ritual-controls{display:flex;gap:10px;width:min(94vw,460px);margin-top:auto;padding-top:18px}
+  .ritual-controls .btn{flex:1}
+  .celebration h2{justify-content:center;font-size:clamp(26px,7vw,38px);margin:0}
+  .celebration h2::after{display:none}
+  .celebration .blessing{
+    font-family:"Noto Serif SC","Songti SC",serif;font-size:clamp(19px,5.4vw,26px);
+    font-weight:700;color:#6b4718;margin:12px 0 0;line-height:1.5;
+  }
+  .celebration .spanish-line{
+    font-family:"Cormorant Garamond","Playfair Display",Georgia,serif;font-style:italic;font-weight:600;
+    font-size:clamp(24px,6.5vw,34px);color:#8a5a1d;margin:16px 0 0;
+  }
+  #celebCard{max-width:min(86vw,340px);max-height:46svh;width:auto;border-radius:16px;
+    box-shadow:0 18px 44px rgba(160,110,40,.3);display:none;margin-top:18px}
+  .celeb-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+
+  /* keep the whole first screen on one screen, even on shorter phones */
+  @media(max-height:820px){
+    .wrap{padding-top:16px}
+    .clock{width:min(94vw,52svh,540px)}
+    .ritual-clock{width:min(94vw,54svh,540px)}
+    .spanish{margin-top:7px}
+    .spanish h1{font-size:clamp(25px,6.6vw,32px)}
+    .control-card{margin-top:9px;padding:9px}
+    .seg{padding:6px}
+    .seg strong{font-size:15.5px}
+    .both-note{margin:6px 0 2px;font-size:12.5px}
+    .version{padding:5px 11px;font-size:12.5px;line-height:1.45}
+    .actions{margin-top:9px}
+    .actions .btn{padding:11px 10px}
+    .status{margin-top:7px;font-size:12px}
+  }
+  @media(max-height:700px){
+    .clock{width:min(94vw,50svh,540px)}
+    .ritual-clock{width:min(94vw,52svh,540px)}
+    .version{font-size:12px}
+    .seg strong{font-size:15px}
+    .seg span{font-size:11px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .grape{transition:none}.fireworks{display:none}html{scroll-behavior:auto}
+    .grape.lit,.grape.done,.beam.flash,.ritual-center .text.wish-in,
+    .pdot.current,.pdot.done{animation:none}
+    .beam{transition:opacity .3s ease}
+    .dust-box{display:none}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="clock-zone">
+    <div class="clock" id="clock" aria-label="十二颗葡萄时钟">
+      <div class="ticks" aria-hidden="true"></div>
+      <div class="hand hour" id="hourHand" aria-hidden="true"></div>
+      <div class="hand minute" id="minuteHand" aria-hidden="true"></div>
+      <div class="hand second" id="secondHand" aria-hidden="true"></div>
+      <svg class="vine" viewBox="0 0 140 58" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#a9bd7d"/><stop offset=".55" stop-color="#7d9455"/><stop offset="1" stop-color="#5c743d"/>
+          </linearGradient>
+          <linearGradient id="leafGrad2" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b7c98d"/><stop offset=".55" stop-color="#869c5c"/><stop offset="1" stop-color="#637c42"/>
+          </linearGradient>
+        </defs>
+        <path d="M70 54 C68 40 66 30 58 20 C52 12 58 4 66 6 C73 8 72 17 65 17" fill="none" stroke="#7a6a3a" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M70 50 C76 38 84 30 96 26" fill="none" stroke="#7a6a3a" stroke-width="2" stroke-linecap="round"/>
+        <path d="M62 34 C44 40 26 34 14 18 C30 8 52 12 62 24 C66 28 66 31 62 34 Z" fill="url(#leafGrad)"/>
+        <path d="M60 30 C46 28 30 23 17 18" fill="none" stroke="rgba(255,255,240,.55)" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M78 36 C94 44 112 40 126 26 C112 14 90 16 79 26 C75 30 74 33 78 36 Z" fill="url(#leafGrad2)"/>
+        <path d="M81 32 C95 31 111 29 123 26" fill="none" stroke="rgba(255,255,240,.55)" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <div class="center">
+        <div class="moon" aria-hidden="true">☾</div>
+        <div class="label">北京时间</div>
+        <div class="beijing" id="beijing">--:--:--</div>
+        <div class="countdown" id="countdown">距新年零点还有 <b>—</b></div>
+        <div class="spain" id="spain">西班牙时间 —</div>
+      </div>
+    </div>
+    <div class="spanish">
+      <h1>¡Feliz Año Nuevo!</h1>
+      <div class="sub-line">
+        <p class="suerte">Buena suerte</p>
+        <p class="cn">好运 · 十二颗葡萄，十二个愿望</p>
+      </div>
+    </div>
+    <div class="control-card">
+      <div class="segmented" role="group" aria-label="吃葡萄节奏">
+        <button class="seg" type="button" data-rhythm="slow" aria-pressed="true">
+          <strong>每3秒一颗</strong><span>零点葡萄钟 · 12声钟</span>
+        </button>
+        <button class="seg" type="button" data-rhythm="fast" aria-pressed="false">
+          <strong>每1秒一颗</strong><span>最后12秒 · 一秒一愿</span>
+        </button>
+      </div>
+      <p class="both-note">两种说法都有人用，选你喜欢的。</p>
+      <div class="versions">
+        <button class="version" type="button" data-rhythm="slow" aria-pressed="true"><b>版本一 · 每3秒1颗（推荐）</b>：西班牙原版，零点第一声吃第1颗，约33秒吃完。</button>
+        <button class="version" type="button" data-rhythm="fast" aria-pressed="false"><b>版本二 · 每1秒1颗</b>：冲刺版，23:59:48开始一秒一颗，零点吃完。</button>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="guardBtn" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          守零点
+        </button>
+        <button class="btn" id="rehearseBtn" type="button">先彩排一次</button>
+      </div>
+      <p class="status" id="status" aria-live="polite">点「守零点」别关页面，到点自动响钟；彩排可暂停。</p>
+    </div>
+  </div>
+
+
+  <section aria-labelledby="wishH">
+    <h2 id="wishH">写下你的 12 个愿望</h2>
+    <p class="sub">一颗一个愿望，短句就好；空着的，零点送一句祝福。</p>
+    <div class="panel">
+      <div class="wish-grid" id="wishGrid"></div>
+      <div class="wish-tools">
+        <button class="btn small" id="randomBtn" type="button">想不出来 · 随机填几个</button>
+        <button class="btn small" id="clearBtn" type="button">清空重写</button>
+        <span class="saved-note">只存在这台设备里</span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="cardH">
+    <h2 id="cardH">留一张愿望卡片</h2>
+    <p class="sub">把 12 个愿望存成一张卡片；零点吃完后也会自动生成。</p>
+    <div class="panel card-zone">
+      <button class="btn primary" id="cardBtn" type="button">生成我的愿望卡片</button>
+      <img id="cardPreview" alt="生成的愿望卡片预览">
+      <div id="cardActions" style="display:none;margin-top:14px">
+        <button class="btn" id="downloadBtn" type="button">保存这张卡片</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>愿新的一年，十二个月，月月有好事。</footer>
+</main>
+
+<div class="ritual" id="ritual" role="dialog" aria-modal="true" aria-label="吃葡萄倒数">
+  <p class="ritual-mode" id="ritualMode">彩排</p>
+  <div class="clock ritual-clock" id="ritualClock" aria-label="十二颗葡萄时钟">
+    <div class="ticks" aria-hidden="true"></div>
+    <div class="hand hour" aria-hidden="true"></div>
+    <div class="hand minute" aria-hidden="true"></div>
+    <div class="hand second" aria-hidden="true"></div>
+    <div class="beam" id="beam" aria-hidden="true"></div>
+    <div class="ritual-center" aria-live="polite">
+      <span class="dust-box" id="dustBox" aria-hidden="true"></span>
+      <span class="step" id="ritualWishStep">准备中</span>
+      <div class="text" id="ritualWish">葡萄备好，听钟声吃</div>
+      <div class="beijing-small">北京时间 <span id="ritualBeijing">--:--:--</span></div>
+    </div>
+  </div>
+  <div class="count-row">
+    <div class="big-num" id="bigNum">3</div>
+    <p class="big-label" id="bigLabel">准备好葡萄</p>
+  </div>
+  <div class="progress-dots" id="progressDots" aria-label="十二颗葡萄进度"></div>
+  <div class="ritual-controls">
+    <button class="btn" id="pauseBtn" type="button" aria-pressed="false">暂停彩排</button>
+    <button class="btn" id="endBtn" type="button">结束彩排</button>
+  </div>
+</div>
+
+<div class="celebration" id="celebration" role="dialog" aria-modal="true" aria-label="新年庆祝">
+  <h2 id="celebTitle">新年快乐</h2>
+  <p class="blessing" id="celebBlessing">愿新的一年，月月有好事</p>
+  <p class="spanish-line">¡Feliz Año Nuevo! · Buena suerte</p>
+  <img id="celebCard" alt="生成的愿望卡片">
+  <div class="celeb-actions">
+    <button class="btn primary" id="celebDownloadBtn" type="button">保存愿望卡片</button>
+    <button class="btn" id="celebCloseBtn" type="button">回到时钟</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- data ---------- */
+  var BLESSINGS = [
+    "新的一年，平安顺遂","所想皆如愿，所行皆坦途","身体健康，心情明亮",
+    "好运常伴，惊喜常有","钱包鼓鼓，烦恼少少","家人安康，朋友常聚",
+    "工作顺心，步步高升","睡个好觉，做个好梦","想去的地方，都能抵达",
+    "被温柔以待，也温柔待人","小有成就，大有快乐","心想事成，万事胜意"
+  ];
+  var NEW_YEAR_BLESSINGS = [
+    "愿新的一年，月月有好事","所想皆如愿，所行皆坦途","平安顺遂，喜乐常伴",
+    "好运常来，惊喜不断","身体健康，心情明亮","钱包鼓鼓，烦恼少少",
+    "想去的地方，都能抵达","被温柔以待，也温柔待人","小有成就，大有快乐",
+    "心想事成，万事胜意","睡个好觉，做个好梦","家人安康，朋友常聚"
+  ];
+  /* 72 条：健康、钱、事业、感情、家人朋友、旅行、成长、生活小确幸各 9 条 */
+  var RANDOM_WISHES = [
+    /* 健康 */
+    "身体健康，少生病","多睡好觉，精神饱满","坚持运动，体力越来越好",
+    "少熬夜，早点休息","皮肤状态越来越好","肩颈放松，不酸不僵",
+    "吃饭规律，胃口舒服","心情稳定，少一点焦虑","眼睛明亮，少干涩",
+    /* 钱 */
+    "存下一笔小钱","收入涨一点","每个月都有结余",
+    "少花冤枉钱","多一份安稳的收入","买到心仪又划算的东西",
+    "账单按时付清不慌","给自己留一笔安心钱","钱包慢慢鼓起来",
+    /* 事业 */
+    "工作顺利，被看见","顺利完成一个重要项目","遇到靠谱的合作伙伴",
+    "少加班，多准时下班","拿到升职或新机会","把专业能力练扎实",
+    "开会少一点，效率高一点","得到一句真诚的肯定","找到更适合自己的方向",
+    /* 感情 */
+    "遇见真诚合拍的人","被好好爱，也好好爱人","谈一场甜甜的恋爱",
+    "和喜欢的人多见面","学会坦然表达心意","关系里少猜测，多安心",
+    "收到一份用心的礼物","一起吃很多顿好吃的饭","心动的人也刚好心动",
+    /* 家人朋友 */
+    "多陪家人吃饭聊天","家人身体健康","和老朋友多见面",
+    "交到合拍的新朋友","朋友之间能互相帮衬","给家人买件贴心礼物",
+    "多拍几张合照留念","重要的人都平安顺遂","常和家人聊聊近况",
+    /* 旅行 */
+    "去一个想去很久的地方","看一次海边日出","去山里住一晚看星星",
+    "吃到当地最好吃的小吃","拍一组满意的旅行照片","来一次说走就走的短途游",
+    "坐一次慢火车看风景","在陌生城市悠闲散步","平安出发，满载而归",
+    /* 成长 */
+    "学会一项新技能","读完几本一直想读的书","英语说得更流利",
+    "完成拖了很久的目标","拍照越来越好看","把爱好坚持下去",
+    "勇敢一次，做件不敢做的事","学一门乐器或跳一支舞","成为更喜欢的自己",
+    /* 生活小确幸 */
+    "每个月都有一件小确幸","把房间收拾得舒舒服服","学会做几道拿手菜",
+    "给自己买件喜欢的东西","多去户外走走晒太阳","喝到一杯好喝的咖啡",
+    "把日子过得有仪式感","周末睡到自然醒","发现一家宝藏小店"
+  ];
+  var STORE_KEY = "twelve-grapes-wishes-v1";
+  var wishes = new Array(12).fill("");
+  try{
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+    if(Array.isArray(saved)) for(var i=0;i<12;i++) wishes[i] = typeof saved[i]==="string" ? saved[i] : "";
+  }catch(e){}
+  function persist(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(wishes)); }catch(e){} }
+
+  /* ---------- rhythm choice, remembered on this device ---------- */
+  var RHYTHM_KEY = "twelve-grapes-rhythm-v1";
+  var rhythmValue = "slow";
+  try{ if(localStorage.getItem(RHYTHM_KEY) === "fast") rhythmValue = "fast"; }catch(e){}
+  function applyRhythm(value, save){
+    rhythmValue = value === "fast" ? "fast" : "slow";
+    document.querySelectorAll("[data-rhythm]").forEach(function(el){
+      el.setAttribute("aria-pressed", el.getAttribute("data-rhythm") === rhythmValue ? "true" : "false");
+    });
+    if(save){ try{ localStorage.setItem(RHYTHM_KEY, rhythmValue); }catch(e){} }
+  }
+  document.querySelectorAll("[data-rhythm]").forEach(function(el){
+    el.addEventListener("click", function(){
+      if(sequence.armed) return;
+      applyRhythm(el.getAttribute("data-rhythm"), true);
+    });
+  });
+  applyRhythm(rhythmValue, false);
+
+  /* ---------- clock faces: main screen + countdown ritual ---------- */
+  function buildGrapes(clockEl){
+    var set = [];
+    for(var n=1;n<=12;n++){
+      var g = document.createElement("div");
+      g.className = "grape";
+      var num = document.createElement("span");
+      num.className = "grape-num"; num.textContent = n;
+      var check = document.createElement("span");
+      check.className = "grape-check"; check.textContent = "✓";
+      check.setAttribute("aria-hidden", "true");
+      g.appendChild(num); g.appendChild(check);
+      var ang = (n%12) * 30 * Math.PI/180;           /* 12 at top, clockwise */
+      g.style.left = (50 + 40.6*Math.sin(ang)) + "%";
+      g.style.top  = (50 - 40.6*Math.cos(ang)) + "%";
+      clockEl.appendChild(g); set.push(g);
+    }
+    return set;
+  }
+  var grapes = buildGrapes($("clock"));
+  var ritualGrapes = buildGrapes($("ritualClock"));
+  var grapeSets = [grapes, ritualGrapes];
+
+  /* ---------- wish inputs ---------- */
+  var grid = $("wishGrid"), inputs = [];
+  for(var k=0;k<12;k++){
+    (function(idx){
+      var field = document.createElement("label"); field.className = "wish-field";
+      var dot = document.createElement("span"); dot.className = "dot"; dot.textContent = idx+1;
+      var input = document.createElement("input");
+      input.type = "text"; input.maxLength = 40;
+      input.placeholder = "第 " + (idx+1) + " 个愿望";
+      input.setAttribute("aria-label","第 " + (idx+1) + " 个愿望");
+      input.value = wishes[idx];
+      input.addEventListener("input", function(){ wishes[idx] = input.value.trim(); persist(); });
+      field.appendChild(dot); field.appendChild(input); grid.appendChild(field);
+      inputs.push(input);
+    })(k);
+  }
+  $("randomBtn").addEventListener("click", function(){
+    var pool = RANDOM_WISHES.slice(), used = wishes.filter(Boolean);
+    pool = pool.filter(function(w){ return used.indexOf(w) < 0; });
+    for(var i=0;i<12;i++){
+      if(!wishes[i] && pool.length){
+        var pick = pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+        wishes[i] = pick; inputs[i].value = pick;
+      }
+    }
+    persist();
+  });
+  $("clearBtn").addEventListener("click", function(){
+    wishes = new Array(12).fill("");
+    inputs.forEach(function(inp){ inp.value = ""; });
+    persist();
+  });
+
+  /* ---------- time ---------- */
+  function beijingParts(now){
+    var d = new Date(now + 8*3600*1000);
+    return { y:d.getUTCFullYear(), mo:d.getUTCMonth(), da:d.getUTCDate(),
+             h:d.getUTCHours(), mi:d.getUTCMinutes(), s:d.getUTCSeconds() };
+  }
+  function nextNewYear(now){
+    var p = beijingParts(now);
+    var target = Date.UTC(p.y+1,0,1) - 8*3600*1000;   /* Jan 1 00:00 Beijing */
+    /* If we are in the first minute of Jan 1, tonight's zero has just passed;
+       still aim at next year — rehearsal covers the moment. */
+    return target;
+  }
+  function pad(x){ return (x<10?"0":"") + x; }
+  var spainFmt = null;
+  try{ spainFmt = new Intl.DateTimeFormat("zh-CN",{timeZone:"Europe/Madrid",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}); }catch(e){}
+
+  function renderClock(){
+    var now = Date.now(), p = beijingParts(now);
+    var timeText = pad(p.h)+":"+pad(p.mi)+":"+pad(p.s);
+    $("beijing").textContent = timeText;
+    $("ritualBeijing").textContent = timeText;
+    var diff = nextNewYear(now) - now;
+    var days = Math.floor(diff/86400000);
+    var hh = Math.floor(diff%86400000/3600000), mm = Math.floor(diff%3600000/60000), ss = Math.floor(diff%60000/1000);
+    var cd = days>0 ? days+" 天 "+pad(hh)+":"+pad(mm)+":"+pad(ss) : pad(hh)+":"+pad(mm)+":"+pad(ss);
+    $("countdown").innerHTML = "距" + (p.y+1) + "年零点还有 <b>" + cd + "</b>";
+    var wishCount = wishes.filter(Boolean).length;
+    if(spainFmt) $("spain").textContent = "西班牙 " + spainFmt.format(new Date(now)) + " · 愿望 " + wishCount + "/12";
+    var sec = p.s + (now % 1000) / 1000;
+    var hourDeg = ((p.h % 12) + p.mi / 60) * 30;
+    var minuteDeg = (p.mi + sec / 60) * 6;
+    var secondDeg = sec * 6;
+    document.querySelectorAll(".hand.hour").forEach(function(el){
+      el.style.transform = "translate(-50%,-100%) rotate(" + hourDeg + "deg)"; });
+    document.querySelectorAll(".hand.minute").forEach(function(el){
+      el.style.transform = "translate(-50%,-100%) rotate(" + minuteDeg + "deg)"; });
+    document.querySelectorAll(".hand.second").forEach(function(el){
+      el.style.transform = "translate(-50%,-100%) rotate(" + secondDeg + "deg)"; });
+  }
+  renderClock(); setInterval(renderClock, 200);
+
+  /* ---------- bell: clear little bell, same voice as the personal version ---------- */
+  var audioCtx = null, activeBellNodes = [];
+  function ensureAudio(){
+    if(!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) audioCtx = new AC();
+    }
+    if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function stopBell(){
+    activeBellNodes.forEach(function(node){
+      try{ node.stop(); }catch(e){}
+      try{ node.disconnect(); }catch(e){}
+    });
+    activeBellNodes = [];
+  }
+  function bell(final){
+    ensureAudio(); if(!audioCtx) return;
+    var t = audioCtx.currentTime;
+    /* Personal version's clear little bell: C5 (523.25Hz) per grape,
+       E5 (659.25Hz) for the final strike — clean short decay,
+       no 880Hz small bell and no deep church-bell hum. */
+    var base = final ? 659.25 : 523.25;
+    var partials = [
+      [1, 0.5], [2.02, 0.28], [2.74, 0.18], [3.76, 0.1], [5.4, 0.05]
+    ];
+    var master = audioCtx.createGain();
+    master.gain.setValueAtTime(0.9, t);
+    master.connect(audioCtx.destination);
+    function strike(freq, level, startAt, decayTo){
+      var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(level, startAt);
+      gain.gain.exponentialRampToValueAtTime(0.0001, decayTo);
+      osc.connect(gain); gain.connect(master);
+      activeBellNodes.push(osc);
+      osc.onended = function(){
+        var i = activeBellNodes.indexOf(osc);
+        if(i >= 0) activeBellNodes.splice(i, 1);
+      };
+      osc.start(startAt); osc.stop(t + 3.6);
+    }
+    partials.forEach(function(part){
+      strike(base * part[0], part[1], t, t + (final ? 3.4 : 2.6));
+    });
+    if(final){
+      [783.99, 1046.5].forEach(function(freq){
+        strike(freq, 0.16, t + 0.12, t + 3.4);
+      });
+    }
+  }
+
+  /* ---------- wake lock ---------- */
+  var wakeLock = null;
+  function keepAwake(){
+    if("wakeLock" in navigator){
+      navigator.wakeLock.request("screen").then(function(wl){ wakeLock = wl; }).catch(function(){});
+    }
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible" && sequence.armed) keepAwake();
+  });
+
+  /* ---------- sequence: full-screen ritual ---------- */
+  var sequence = { armed:false, rehearsal:false, times:[], fired:0, timer:null,
+                   firstAt:0, finishAt:0, paused:false, pausedAt:0 };
+  function rhythm(){ return rhythmValue; }
+  function wishText(idx){ return wishes[idx] || BLESSINGS[idx]; }
+
+  /* 12 progress dots inside the ritual layer */
+  var dots = [];
+  (function(){
+    var box = $("progressDots");
+    for(var i=0;i<12;i++){
+      var d = document.createElement("span");
+      d.className = "pdot"; d.textContent = i+1;
+      box.appendChild(d); dots.push(d);
+    }
+  })();
+
+  function resetGrapes(){
+    grapeSets.forEach(function(set){
+      set.forEach(function(g){ g.classList.remove("lit","done"); });
+    });
+    dots.forEach(function(d){ d.classList.remove("current","done"); });
+    var beam = $("beam");
+    beam.classList.remove("show","flash");
+    beam.style.transform = "translateX(-50%) rotate(0deg)";
+    $("dustBox").innerHTML = "";
+    $("ritualWish").classList.remove("wish-in");
+  }
+  /* gold beam sweeps from the centre to the grape being eaten */
+  function pointBeam(idx){
+    var beam = $("beam");
+    beam.style.transform = "translateX(-50%) rotate(" + ((idx+1)%12)*30 + "deg)";
+    beam.classList.add("show");
+    beam.classList.remove("flash");
+    void beam.offsetWidth;
+    beam.classList.add("flash");
+  }
+  /* a bright shower of gold dust around the wish as it appears:
+     plenty of big, glowing grains bursting wide, behind the words */
+  function spawnDust(){
+    if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var box = $("dustBox");
+    for(var i=0;i<28;i++){
+      var d = document.createElement("span");
+      d.className = "dust" + (i % 4 === 0 ? " sparkle" : "");
+      var size = 1.8 + Math.random()*2.3;
+      if(i % 6 === 0) size *= 1.55;              /* a few extra-large grains */
+      d.style.width = size.toFixed(2) + "cqw";
+      d.style.height = size.toFixed(2) + "cqw";
+      var ang = (i/28)*Math.PI*2 + Math.random()*0.5;   /* even ring, jittered */
+      var dist = 21 + Math.random()*21;                 /* flies out toward the grapes */
+      var dx = Math.cos(ang)*dist, dy = Math.sin(ang)*dist*0.8;
+      d.style.setProperty("--sx", (dx*0.16).toFixed(1) + "cqw");
+      d.style.setProperty("--sy", (dy*0.16).toFixed(1) + "cqw");
+      d.style.setProperty("--mx", (dx*0.62).toFixed(1) + "cqw");
+      d.style.setProperty("--my", (dy*0.62 - 2.5).toFixed(1) + "cqw");
+      d.style.setProperty("--dx", dx.toFixed(1) + "cqw");
+      d.style.setProperty("--dy", (dy - 5).toFixed(1) + "cqw");  /* drifts up as it fades */
+      d.style.animationDelay = (Math.random()*0.32).toFixed(2) + "s";
+      box.appendChild(d);
+      (function(node){ setTimeout(function(){ node.remove(); }, 1950); })(d);
+    }
+  }
+  /* keep a long wish inside the clock centre */
+  function setRitualWish(text){
+    var el = $("ritualWish");
+    el.textContent = text;
+    var len = text.length;
+    el.style.fontSize = len <= 8 ? "8.6cqw" : len <= 13 ? "7.6cqw" :
+                        len <= 20 ? "6.4cqw" : len <= 28 ? "5.4cqw" : "4.6cqw";
+    el.classList.remove("wish-in");
+    void el.offsetWidth;
+    el.classList.add("wish-in");
+  }
+  function setBusy(busy){
+    $("guardBtn").disabled = busy; $("rehearseBtn").disabled = busy;
+  }
+  function releaseWakeLock(){
+    if(wakeLock){ wakeLock.release().catch(function(){}); wakeLock = null; }
+  }
+  function formatWait(ms){
+    var s = Math.max(0, Math.round(ms/1000));
+    if(s < 90) return s + " 秒";
+    var m = Math.floor(s/60); if(m < 90) return m + " 分钟";
+    return Math.floor(m/60) + " 小时 " + (m%60) + " 分钟";
+  }
+
+  function startSequence(firstAt, rehearsal){
+    ensureAudio(); keepAwake(); resetGrapes();
+    var step = rhythm()==="slow" ? 3000 : 1000;
+    sequence = { armed:true, rehearsal:rehearsal, fired:0, firstAt:firstAt,
+                 times:[], timer:null, paused:false, pausedAt:0, finishAt:0 };
+    for(var i=0;i<12;i++) sequence.times.push(firstAt + i*step);
+    /* after the 12th grape, let its full interval run out before celebrating */
+    sequence.finishAt = sequence.times[11] + step;
+    setBusy(true);
+    $("ritualMode").textContent = (rehearsal ? "彩排" : "守零点") +
+      " · " + (rhythm()==="slow" ? "每3秒一颗" : "每1秒一颗");
+    $("pauseBtn").style.display = rehearsal ? "" : "none";
+    $("pauseBtn").textContent = "暂停彩排";
+    $("pauseBtn").setAttribute("aria-pressed", "false");
+    $("endBtn").textContent = rehearsal ? "结束彩排" : "取消守零点";
+    $("ritualWishStep").textContent = "准备中";
+    setRitualWish("葡萄备好，听钟声吃");
+    $("celebration").classList.remove("show");
+    $("ritual").classList.add("show");
+    document.body.style.overflow = "hidden";
+    tickSequence();
+    sequence.timer = setInterval(tickSequence, 100);
+  }
+
+  function tickSequence(){
+    if(!sequence.armed || sequence.paused) return;
+    var now = Date.now();
+    while(sequence.fired < 12 && now >= sequence.times[sequence.fired]){
+      fireGrape(sequence.fired); sequence.fired++;
+    }
+    if(sequence.fired >= 12 && now >= sequence.finishAt){ celebrate(); return; }
+    var big = $("bigNum"), label = $("bigLabel");
+    if(sequence.fired === 0){
+      var remain = sequence.firstAt - now;
+      if(remain > 3000){
+        big.textContent = formatWait(remain);
+        big.classList.add("wait");
+        label.textContent = "第一声钟还有这么久，葡萄备好、声音打开，别锁屏";
+      }else{
+        big.textContent = Math.max(1, Math.ceil(remain/1000));
+        big.classList.remove("wait");
+        label.textContent = sequence.rehearsal
+          ? "彩排马上开始，第一声钟吃第1颗"
+          : "第一声钟马上到，吃第1颗";
+      }
+    }else if(sequence.fired < 12){
+      big.textContent = Math.max(1, Math.ceil((sequence.times[sequence.fired] - now)/1000));
+      big.classList.remove("wait");
+      label.textContent = "下一颗还有这么多秒，慢慢嚼";
+    }else{
+      big.textContent = Math.max(1, Math.ceil((sequence.finishAt - now)/1000));
+      big.classList.remove("wait");
+      label.textContent = "最后一颗，慢慢嚼完";
+    }
+  }
+
+  function fireGrape(idx){
+    grapeSets.forEach(function(set){
+      set.forEach(function(g,j){ g.classList.toggle("done", j<idx); g.classList.toggle("lit", j===idx); });
+    });
+    dots.forEach(function(d,j){ d.classList.toggle("done", j<idx); d.classList.toggle("current", j===idx); });
+    pointBeam(idx);
+    spawnDust();
+    bell(idx===11);
+    if(navigator.vibrate) navigator.vibrate(idx===11 ? [120,60,180] : 80);
+    $("ritualWishStep").textContent = "第" + (idx+1) + "声 · 第" + (idx+1) + "颗葡萄";
+    setRitualWish(wishText(idx));
+  }
+
+  function celebrate(){
+    clearInterval(sequence.timer);
+    var wasRehearsal = sequence.rehearsal;
+    sequence.armed = false; sequence.paused = false; setBusy(false);
+    grapeSets.forEach(function(set){
+      set.forEach(function(g){ g.classList.remove("lit"); g.classList.add("done"); });
+    });
+    dots.forEach(function(d){ d.classList.remove("current"); d.classList.add("done"); });
+    $("beam").classList.remove("show","flash");
+    bell(true);                       /* the final celebration strike */
+    if(navigator.vibrate) navigator.vibrate([140,70,140,70,260]);
+    var year = beijingParts(Date.now()).y;
+    $("celebTitle").textContent = wasRehearsal ? "彩排完成 · 新年快乐" : year + " 年到啦 · 新年快乐";
+    $("celebBlessing").textContent =
+      NEW_YEAR_BLESSINGS[Math.floor(Math.random()*NEW_YEAR_BLESSINGS.length)];
+    $("status").textContent = wasRehearsal
+      ? "彩排结束，零点照着来就好。记得提前点「守零点」。"
+      : "十二颗吃完啦，愿望卡片已生成。";
+    makeCard();
+    $("celebration").classList.add("show");
+    fireworks();
+    releaseWakeLock();
+  }
+
+  function closeRitual(){
+    $("ritual").classList.remove("show");
+    $("celebration").classList.remove("show");
+    document.body.style.overflow = "";
+    resetGrapes();
+  }
+  function endSequence(){
+    if(!sequence.armed) return;
+    clearInterval(sequence.timer);
+    stopBell();
+    if(navigator.vibrate) navigator.vibrate(0);
+    var wasRehearsal = sequence.rehearsal, fired = sequence.fired;
+    sequence.armed = false; sequence.paused = false; sequence.pausedAt = 0;
+    setBusy(false);
+    closeRitual();
+    $("status").textContent = wasRehearsal
+      ? "彩排已结束，回到时钟啦。想再练一次，点「先彩排一次」。"
+      : (fired === 0
+          ? "已取消守零点。快到零点时再点「守零点」，到点自动响钟。"
+          : "已结束。想重新来，点「守零点」或「先彩排一次」。");
+    releaseWakeLock();
+  }
+  function pauseOrResumeRehearsal(){
+    if(!sequence.armed || !sequence.rehearsal) return;
+    if(!sequence.paused){
+      sequence.paused = true;
+      sequence.pausedAt = Date.now();
+      stopBell();
+      if(navigator.vibrate) navigator.vibrate(0);
+      $("pauseBtn").textContent = "继续彩排";
+      $("pauseBtn").setAttribute("aria-pressed", "true");
+      $("bigLabel").textContent = sequence.fired >= 12
+        ? "彩排已暂停，点「继续彩排」接着走"
+        : "彩排已暂停，停在第" + (sequence.fired + 1) + "颗之前，点「继续彩排」接着走";
+    }else{
+      var shift = Date.now() - sequence.pausedAt;
+      for(var i=sequence.fired;i<sequence.times.length;i++) sequence.times[i] += shift;
+      sequence.firstAt += shift;
+      sequence.finishAt += shift;
+      sequence.paused = false;
+      sequence.pausedAt = 0;
+      $("pauseBtn").textContent = "暂停彩排";
+      $("pauseBtn").setAttribute("aria-pressed", "false");
+      ensureAudio();
+      tickSequence();
+    }
+  }
+  $("guardBtn").addEventListener("click", function(){
+    var midnight = nextNewYear(Date.now());
+    /* slow: first bell at midnight; fast: first grape 12s before midnight */
+    startSequence(rhythm()==="slow" ? midnight : midnight - 12000, false);
+  });
+  $("rehearseBtn").addEventListener("click", function(){
+    /* 3-2-1 to get ready, then the first grape */
+    startSequence(Date.now() + 3000, true);
+  });
+  $("pauseBtn").addEventListener("click", pauseOrResumeRehearsal);
+  $("endBtn").addEventListener("click", endSequence);
+  $("celebCloseBtn").addEventListener("click", closeRitual);
+
+
+  function fireworks(){
+    if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var canvas = document.createElement("canvas");
+    canvas.className = "fireworks";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(canvas);
+    var ctx = canvas.getContext("2d");
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = window.innerWidth, H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.scale(dpr, dpr);
+    var colors = ["#d9b264","#9b6bc4","#f2d492","#7a4fa3","#fff3d6"];
+    /* a few quiet bursts, gold and pink to match the page */
+    var bursts = [
+      { at:0,    x:.50, y:.30 }, { at:550,  x:.24, y:.22 },
+      { at:1100, x:.76, y:.24 }, { at:1700, x:.38, y:.16 },
+      { at:2300, x:.62, y:.18 }
+    ];
+    var particles = [], launched = 0, t0 = performance.now();
+    function launch(b){
+      var cx = b.x * W, cy = b.y * H, count = 44;
+      for(var i=0;i<count;i++){
+        var ang = (i/count) * Math.PI*2 + Math.random()*0.12;
+        var speed = 1.6 + Math.random()*2.4;
+        particles.push({
+          x:cx, y:cy,
+          vx:Math.cos(ang)*speed, vy:Math.sin(ang)*speed,
+          life:1, decay:0.008 + Math.random()*0.007,
+          size:1.6 + Math.random()*1.8,
+          color:colors[Math.floor(Math.random()*colors.length)]
+        });
+      }
+    }
+    function frame(now){
+      var elapsed = now - t0;
+      while(launched < bursts.length && elapsed >= bursts[launched].at){
+        launch(bursts[launched]); launched++;
+      }
+      ctx.clearRect(0, 0, W, H);
+      particles = particles.filter(function(pt){ return pt.life > 0; });
+      particles.forEach(function(pt){
+        pt.x += pt.vx; pt.y += pt.vy;
+        pt.vy += 0.028; pt.vx *= 0.985; pt.vy *= 0.99;
+        pt.life -= pt.decay;
+        ctx.globalAlpha = Math.max(pt.life, 0);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI*2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      if(elapsed < 5200 && (launched < bursts.length || particles.length)){
+        requestAnimationFrame(frame);
+      }else{
+        canvas.remove();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- wish card ---------- */
+  var cardURL = null;
+  function makeCard(){
+    var W = 1080, H = 1440;
+    var canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    var grad = ctx.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,"#fdf6e9"); grad.addColorStop(.5,"#f9e8c8"); grad.addColorStop(1,"#f2d7a6");
+    ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+    var glow = ctx.createRadialGradient(W/2,300,60,W/2,300,640);
+    glow.addColorStop(0,"rgba(255,238,196,.95)"); glow.addColorStop(1,"rgba(255,238,196,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0,0,W,H);
+
+    var year = beijingParts(Date.now()).y;
+    var targetYear = (beijingParts(Date.now()).mo === 0 && beijingParts(Date.now()).da === 1) ? year : year + 1;
+    ctx.textAlign = "center"; ctx.fillStyle = "#6b4718";
+    ctx.font = "900 64px 'Noto Serif SC','Songti SC',serif";
+    ctx.fillText("我的 " + targetYear + " 十二个愿望", W/2, 128);
+    ctx.font = "400 30px 'PingFang SC',sans-serif"; ctx.fillStyle = "#a07c4c";
+    ctx.fillText("零点吃下十二颗葡萄，一颗一个愿望", W/2, 182);
+
+    /* mini clock */
+    var cx = W/2, cy = 470, R = 205;
+    ctx.beginPath(); ctx.arc(cx,cy,R+34,0,Math.PI*2);
+    ctx.fillStyle = "rgba(255,252,246,.75)"; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "rgba(195,154,74,.8)"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx,cy,R+14,0,Math.PI*2);
+    ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(195,154,74,.45)"; ctx.stroke();
+    for(var n=1;n<=12;n++){
+      var ang = (n%12)*30*Math.PI/180;
+      var x = cx + R*Math.sin(ang), y = cy - R*Math.cos(ang);
+      var gg = ctx.createRadialGradient(x-14,y-16,6,x,y,44);
+      gg.addColorStop(0,"#b98ad6"); gg.addColorStop(.35,"#7e3fa8"); gg.addColorStop(.72,"#45206e"); gg.addColorStop(1,"#27093f");
+      ctx.beginPath(); ctx.arc(x,y,40,0,Math.PI*2); ctx.fillStyle = gg; ctx.fill();
+      var hl = ctx.createRadialGradient(x-13,y-17,2,x-13,y-17,15);
+      hl.addColorStop(0,"rgba(255,255,255,.95)"); hl.addColorStop(1,"rgba(255,255,255,0)");
+      ctx.beginPath(); ctx.arc(x-13,y-17,15,0,Math.PI*2); ctx.fillStyle = hl; ctx.fill();
+      ctx.fillStyle = "#f3d492"; ctx.font = "600 34px 'Playfair Display','Noto Serif SC',serif";
+      ctx.fillText(String(n), x, y+12);
+    }
+    ctx.fillStyle = "#6b4718"; ctx.font = "900 54px 'Noto Serif SC',serif";
+    ctx.fillText("00:00", cx, cy+20);
+
+    /* wishes, two columns */
+    ctx.textAlign = "left";
+    for(var i=0;i<12;i++){
+      var col = i<6 ? 0 : 1, row = i%6;
+      var x0 = 84 + col*(W/2 - 30), y0 = 812 + row*88;
+      var dg = ctx.createRadialGradient(x0+14,y0-24,4,x0+22,y0-14,27);
+      dg.addColorStop(0,"#b98ad6"); dg.addColorStop(.4,"#7e3fa8"); dg.addColorStop(1,"#27093f");
+      ctx.beginPath(); ctx.arc(x0+22,y0-14,24,0,Math.PI*2); ctx.fillStyle = dg; ctx.fill();
+      ctx.fillStyle = "#f3d492"; ctx.font = "600 26px 'Playfair Display','Noto Serif SC',serif"; ctx.textAlign = "center";
+      ctx.fillText(String(i+1), x0+22, y0-5);
+      ctx.textAlign = "left"; ctx.fillStyle = "#5a3d1e";
+      ctx.font = "400 31px 'PingFang SC','Microsoft YaHei',sans-serif";
+      var text = wishText(i);
+      while(ctx.measureText(text).width > W/2 - 170 && text.length > 4) text = text.slice(0,-2);
+      if(text !== wishText(i)) text += "…";
+      ctx.fillText(text, x0+62, y0-3);
+    }
+    ctx.textAlign = "center"; ctx.fillStyle = "#a07c4c";
+    ctx.font = "400 28px 'PingFang SC',sans-serif";
+    ctx.fillText("愿新的一年，十二个月，月月有好事", W/2, H-64);
+
+    if(cardURL) URL.revokeObjectURL(cardURL);
+    canvas.toBlob(function(blob){
+      if(!blob) return;
+      cardURL = URL.createObjectURL(blob);
+      var img = $("cardPreview"); img.src = cardURL; img.style.display = "block";
+      var celeb = $("celebCard"); celeb.src = cardURL; celeb.style.display = "block";
+      $("cardActions").style.display = "block";
+    }, "image/png");
+  }
+  $("cardBtn").addEventListener("click", makeCard);
+  function downloadCard(){
+    if(!cardURL) return;
+    var a = document.createElement("a");
+    a.href = cardURL; a.download = "十二个愿望卡片.png";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  $("downloadBtn").addEventListener("click", downloadCard);
+  $("celebDownloadBtn").addEventListener("click", downloadCard);
+})();
+</script>
+</body>
+</html>
